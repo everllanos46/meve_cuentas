@@ -45,21 +45,55 @@ class _EntradasPageState extends State<EntradasPage> {
 
     if (fecha != null) {
       final fechaStr = DateFormat("EEEE dd 'de' MMMM", "es_ES").format(fecha);
-      await DBHelper().insertarDia(fechaStr);
+      final fechaISO = fecha.toIso8601String().substring(0, 10); // yyyy-MM-dd
+      print("----------------------------------");
+      print(fechaISO);
+      print(fechaStr);
+      print("----------------------------------");
+      await DBHelper().insertarDia(fechaStr, fechaISO);
       _cargarDias();
     }
   }
 
-  Future<void> _agregarPedido(int diaId) async {
-    final nombreCtrl = TextEditingController();
-    final productoCtrl = TextEditingController();
-    final domicilioCtrl = TextEditingController();
-    final totalCtrl = TextEditingController();
-    String pagadoEn = "Efectivo";
+  DateTime parseFechaPersonalizada(String fechaTexto) {
+    final partes = fechaTexto.split(' ');
 
-    await showDialog(
-      context: context,
-      builder: (_) => AlertDialog(
+    final dia = int.tryParse(partes[1]) ?? 1;
+
+    final meses = {
+      'enero': 1,
+      'febrero': 2,
+      'marzo': 3,
+      'abril': 4,
+      'mayo': 5,
+      'junio': 6,
+      'julio': 7,
+      'agosto': 8,
+      'septiembre': 9,
+      'octubre': 10,
+      'noviembre': 11,
+      'diciembre': 12,
+    };
+
+    final mes = meses[partes[3].toLowerCase()] ?? 1;
+
+    // Para el año puedes poner uno fijo si no lo tienes guardado
+    final anio = DateTime.now().year;
+
+    return DateTime(anio, mes, dia);
+  }
+
+  Future<void> _agregarPedido(int diaId) async {
+  final nombreCtrl = TextEditingController();
+  final productoCtrl = TextEditingController();
+  final domicilioCtrl = TextEditingController();
+  final totalCtrl = TextEditingController();
+  String pagadoEn = "Efectivo";
+
+  await showDialog(
+    context: context,
+    builder: (_) => StatefulBuilder(
+      builder: (context, setStateDialog) => AlertDialog(
         title: const Text("Agregar Pedido"),
         content: SingleChildScrollView(
           child: Column(
@@ -88,7 +122,11 @@ class _EntradasPageState extends State<EntradasPage> {
                     .map((e) => DropdownMenuItem(value: e, child: Text(e)))
                     .toList(),
                 onChanged: (v) {
-                  if (v != null) pagadoEn = v;
+                  if (v != null) {
+                    setStateDialog(() {
+                      pagadoEn = v;
+                    });
+                  }
                 },
               ),
             ],
@@ -116,8 +154,9 @@ class _EntradasPageState extends State<EntradasPage> {
           ),
         ],
       ),
-    );
-  }
+    ),
+  );
+}
 
   Future<void> _finalizarDia(int diaId) async {
     await DBHelper().marcarDiaFinalizado(diaId);
@@ -128,7 +167,7 @@ class _EntradasPageState extends State<EntradasPage> {
     final pedidos = _pedidosPorDia[diaId] ?? [];
     double total = 0;
     for (var p in pedidos) {
-      total += (p["total"] ?? 0) + (p["domicilio"] ?? 0);
+      total += (p["total"] ?? 0) - (p["domicilio"] ?? 0);
     }
     return total;
   }
@@ -137,7 +176,7 @@ class _EntradasPageState extends State<EntradasPage> {
     final pedidos = _pedidosPorDia[diaId] ?? [];
     double total = 0;
     for (var p in pedidos) {
-      total += (p["total"] ?? 0) ;
+      total += (p["total"] ?? 0);
     }
     return total;
   }

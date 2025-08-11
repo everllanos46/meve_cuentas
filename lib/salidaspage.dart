@@ -47,7 +47,8 @@ class _SalidasPageState extends State<SalidasPage> {
 
     if (fechaSeleccionada != null) {
       final fechaFormateada = DateFormat("EEEE dd 'de' MMMM", "es_ES").format(fechaSeleccionada);
-      await _dbHelper.insertarDiaSalida(fechaFormateada);
+      final fechaISO = fechaSeleccionada.toIso8601String().substring(0, 10); 
+      await _dbHelper.insertarDiaSalida(fechaFormateada, fechaISO);
       _cargarDias();
     }
   }

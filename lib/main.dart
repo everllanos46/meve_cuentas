@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:meve_cuentas/cuentaspage.dart';
 import 'package:meve_cuentas/entradaspage.dart';
 import 'package:meve_cuentas/salidaspage.dart';
 
@@ -50,7 +51,7 @@ class _PaginaPrincipalState extends State<PaginaPrincipal> {
       case "Salidas":
         return const SalidasPage();
       case "Cuentas":
-        return const Center(child: Text("Página de Cuentas", style: TextStyle(fontSize: 22)));
+        return const PantallaCuentas();
       default:
         return const Center(child: Text("Página no encontrada", style: TextStyle(fontSize: 22)));
     }
