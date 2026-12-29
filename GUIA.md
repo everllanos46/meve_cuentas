@@ -16,6 +16,16 @@ flutter pub get
 flutter run
 ```
 
+## Instalar (una sola vez)
+
+```powershell
+winget install -e --id Git.Git
+winget install -e --id Google.AndroidStudio
+winget install -e --id EclipseAdoptium.Temurin.17.JDK
+```
+
+Flutter SDK (no está en winget): https://docs.flutter.dev/get-started/install/windows. Después ejecuta `flutter doctor` y acepta las licencias de Android.
+
 ---
 
 _Guía escrita a partir de la lectura del código. Los pasos no se han probado._
